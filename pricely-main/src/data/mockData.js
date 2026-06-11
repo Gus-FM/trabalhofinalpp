@@ -20,6 +20,9 @@ export const categories = [
   { id: 'games', name: 'Games', emoji: '🎮', count: 980, gradient: 'from-violet-400 to-purple-400' },
   { id: 'som', name: 'Áudio', emoji: '🎧', count: 540, gradient: 'from-sky-400 to-blue-400' },
   { id: 'cameras', name: 'Câmeras', emoji: '📷', count: 320, gradient: 'from-green-400 to-teal-400' },
+  { id: 'escritorio', name: 'Escritório', emoji: '💼', count: 470, gradient: 'from-indigo-400 to-violet-400' },
+  { id: 'projetores', name: 'Projetores', emoji: '📹', count: 210, gradient: 'from-orange-400 to-red-400' },
+  { id: 'tablets', name: 'Tablets & iPads', emoji: '📱', count: 380, gradient: 'from-fuchsia-400 to-pink-400' },
 ]
 
 // ─── Price history helper ────────────────────────────────────────────────────

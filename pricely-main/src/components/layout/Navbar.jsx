@@ -3,7 +3,8 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import {
   Search, Bell, Heart, Menu, X, Sun, Moon, ShoppingBag,
   ChevronDown, Droplets, Sparkles, Wind, Leaf, Zap,
-  FlameKindling, Package, Layers, Wand2, ArrowRight
+  FlameKindling, Package, Layers, Wand2, ArrowRight,
+  Smartphone, Headphones, Briefcase, Tablet, Tv
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useDarkMode } from '../../hooks/useDarkMode'
@@ -16,33 +17,28 @@ const megaMenuData = {
     { label: 'console', to: '/search?category=console', icon: Wand2 },
     { label: 'Peças', to: '/search?category=peças', icon: FlameKindling },
     { label: 'Monitor', to: '/search?category=monitor', icon: Package },
+    { label: 'Celular', to: '/search?category=celular', icon: Smartphone },
+    { label: 'Áudio', to: '/search?category=audio', icon: Headphones },
+    { label: 'Escritório', to: '/search?category=escritorio', icon: Briefcase },
+    { label: 'Projetores', to: '/search?category=projetores', icon: Tv },
+    { label: 'Tablets / iPads', to: '/search?category=tablets', icon: Tablet },
+    { label: 'TVs', to: '/search?category=tvs', icon: Tv },
   ],
   necessidades: [
     { label: 'Processador', to: '/search?need=processador' },
     { label: 'Placa mãe', to: '/search?need=placamae' },
     { label: 'placa de vídeo', to: '/search?need=placadevideo' },
   ],
-  destaque: {
-    image: 'https://cdn.awsli.com.br/800x800/2443/2443989/produto/22056580236be6b11d1.jpg',
-    badge: 'PC GAMER',
-    title: 'PC GAMER Completo',
-    sub: 'O melhor custo benefício para jogos',
-    tag: 'Lançamento',
-    cta: 'Ver produto',
-    to: '/product/pc-gamer-completo-lancamento',
-    bullets: ['Eficacia', 'Agilidade', 'Desempenho'],
-  },
 }
 
 const otherNavLinks = [
   { label: 'Comparar', to: '/search?mode=compare' },
   { label: 'Ofertas', to: '/search?sort=discount' },
-  { label: 'Lançamentos', to: '/search?sort=new' },
 ]
 
 // ─── Mega Menu Panel ─────────────────────────────────────────────────────────
 function MegaMenu({ onClose }) {
-  const { categorias, necessidades, destaque } = megaMenuData
+  const { categorias, necessidades } = megaMenuData
 
   return (
     <motion.div
@@ -58,7 +54,7 @@ function MegaMenu({ onClose }) {
 
       <div className="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 shadow-[0_20px_60px_rgba(0,0,0,0.12)]">
         <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="grid grid-cols-[1fr_1fr_300px] gap-10">
+          <div className="grid grid-cols-2 gap-10">
 
             {/* ── Coluna 1: Categorias ── */}
             <div>
@@ -106,63 +102,6 @@ function MegaMenu({ onClose }) {
                   </li>
                 ))}
               </ul>
-
-              {/* Ver todas link */}
-              <Link
-                to="/search"
-                onClick={onClose}
-                className="group inline-flex items-center gap-1.5 mt-5 ml-3 text-xs font-bold text-brand-400 hover:text-brand-500 transition-colors"
-              >
-                Ver todas as categorias
-                <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-            </div>
-
-            {/* ── Coluna 3: Destaque ── */}
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-brand-400 mb-5">
-                Em destaque
-              </p>
-              <Link to={destaque.to} onClick={onClose} className="group block">
-                <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-purple-100 to-purple-50 dark:from-gray-800 dark:to-gray-800 border border-orange-100 dark:border-gray-700 hover:shadow-soft transition-all duration-300">
-                  {/* Tag badge */}
-                  <div className="absolute top-3 left-3 z-10">
-                    <span className="badge badge-orange text-[10px] font-bold">{destaque.tag}</span>
-                  </div>
-
-                  {/* Image */}
-                  <div className="h-40 overflow-hidden">
-                    <img
-                      src={destaque.image}
-                      alt={destaque.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-
-                  {/* Info */}
-                  <div className="p-4">
-                    <p className="text-xs font-semibold text-brand-400 mb-0.5">{destaque.badge}</p>
-                    <p className="font-display font-bold text-gray-900 dark:text-white text-sm leading-snug mb-1">
-                      {destaque.title}
-                    </p>
-                    <p className="text-xs text-gray-500 mb-3">{destaque.sub}</p>
-
-                    {/* Bullets */}
-                    <ul className="space-y-1 mb-4">
-                      {destaque.bullets.map(b => (
-                        <li key={b} className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
-                          <span className="w-1 h-1 rounded-full bg-brand-300 shrink-0" />
-                          {b}
-                        </li>
-                      ))}
-                    </ul>
-
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-400 group-hover:gap-2 transition-all duration-200">
-                      {destaque.cta} <ArrowRight size={11} />
-                    </span>
-                  </div>
-                </div>
-              </Link>
             </div>
 
           </div>

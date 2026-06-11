@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { SlidersHorizontal, Search, X, ChevronDown, LayoutGrid, LayoutList, Loader2, AlertCircle } from 'lucide-react'
 import { categories, formatPrice } from '../data/mockData'
+import { searchProducts } from '../services/api'
 import ProductCard from '../components/ui/ProductCard'
 
 const sortOptions = [
@@ -10,6 +11,7 @@ const sortOptions = [
   { value: 'price_asc', label: 'Menor preço' },
   { value: 'price_desc', label: 'Maior preço' },
   { value: 'rating', label: 'Melhor avaliados' },
+  { value: 'discount', label: 'Melhores ofertas' },
 ]
 
 function RangeSlider({ min, max, value, onChange, label, format }) {
@@ -37,6 +39,55 @@ function RangeSlider({ min, max, value, onChange, label, format }) {
 export default function SearchPage() {
   const [searchParams] = useSearchParams()
   const query = searchParams.get('q') || ''
+  const category = searchParams.get('category') || ''
+  const need = searchParams.get('need') || ''
+  const urlSort = searchParams.get('sort') || 'relevance'
+
+  // If sorting by discount or new and there is no search query, use a general default term like "gamer"
+  const defaultTerm = (urlSort === 'discount' || urlSort === 'new') ? 'gamer' : ''
+  let initialSearchTerm = query || category || need || defaultTerm
+
+  // Map categories to API query terms and display names
+  let apiSearchTerm = initialSearchTerm
+  let displaySearchTerm = initialSearchTerm
+
+  if (initialSearchTerm === 'peças') {
+    apiSearchTerm = 'hardware'
+    displaySearchTerm = 'Peças de Computador'
+  } else if (initialSearchTerm === 'celular' || initialSearchTerm === 'celulares') {
+    apiSearchTerm = 'celular'
+    displaySearchTerm = 'Celulares'
+  } else if (initialSearchTerm === 'audio' || initialSearchTerm === 'som') {
+    apiSearchTerm = 'fone de ouvido'
+    displaySearchTerm = 'Áudio (Fones, Microfones e Caixas de Som)'
+  } else if (initialSearchTerm === 'escritorio') {
+    apiSearchTerm = 'escritório'
+    displaySearchTerm = 'Escritório (Cadeiras, Impressoras, etc.)'
+  } else if (initialSearchTerm === 'projetores') {
+    apiSearchTerm = 'projetor'
+    displaySearchTerm = 'Projetores'
+  } else if (initialSearchTerm === 'tablets') {
+    apiSearchTerm = 'tablet'
+    displaySearchTerm = 'Tablets & iPads'
+  } else if (initialSearchTerm === 'computadores') {
+    apiSearchTerm = 'computador'
+    displaySearchTerm = 'Computadores'
+  } else if (initialSearchTerm === 'moveis') {
+    apiSearchTerm = 'móvel'
+    displaySearchTerm = 'Móveis'
+  } else if (initialSearchTerm === 'tvs') {
+    apiSearchTerm = 'tv'
+    displaySearchTerm = 'TVs'
+  } else if (initialSearchTerm === 'eletrodomesticos') {
+    apiSearchTerm = 'eletrodoméstico'
+    displaySearchTerm = 'Eletrodomésticos'
+  } else if (initialSearchTerm === 'games') {
+    apiSearchTerm = 'videogame'
+    displaySearchTerm = 'Games & Consoles'
+  } else if (initialSearchTerm === 'cameras') {
+    apiSearchTerm = 'câmera'
+    displaySearchTerm = 'Câmeras'
+  }
 
   const [sort, setSort] = useState('relevance')
   const [maxPrice, setMaxPrice] = useState(25000)
@@ -48,9 +99,16 @@ export default function SearchPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
-  // Fetch real products from backend when query changes
+  // Sync sort state with URL sort parameter
   useEffect(() => {
-    if (!query.trim()) {
+    if (urlSort) {
+      setSort(urlSort)
+    }
+  }, [urlSort])
+
+  // Fetch real products from backend when apiSearchTerm changes
+  useEffect(() => {
+    if (!apiSearchTerm.trim()) {
       setProdutos([])
       return
     }
@@ -59,10 +117,8 @@ export default function SearchPage() {
       setLoading(true)
       setError(null)
       try {
-        const res = await fetch(`http://localhost:3000/api/produtos?busca=${encodeURIComponent(query)}`)
-        if (!res.ok) throw new Error(`Erro ${res.status}`)
-        const data = await res.json()
-        setProdutos(data.produtos || [])
+        const data = await searchProducts(apiSearchTerm)
+        setProdutos(data)
       } catch (err) {
         setError('Não foi possível conectar ao servidor. Verifique se o backend está rodando.')
         setProdutos([])
@@ -72,7 +128,7 @@ export default function SearchPage() {
     }
 
     fetchProdutos()
-  }, [query])
+  }, [apiSearchTerm])
 
   const filtered = useMemo(() => {
     let res = [...produtos]
@@ -81,6 +137,16 @@ export default function SearchPage() {
       case 'price_asc': res.sort((a, b) => a.lowestPrice - b.lowestPrice); break
       case 'price_desc': res.sort((a, b) => b.lowestPrice - a.lowestPrice); break
       case 'rating': res.sort((a, b) => b.rating - a.rating); break
+      case 'discount':
+        res.sort((a, b) => {
+          const discountA = a.highestPrice > 0 ? (a.highestPrice - a.lowestPrice) / a.highestPrice : 0
+          const discountB = b.highestPrice > 0 ? (b.highestPrice - b.lowestPrice) / b.highestPrice : 0
+          return discountB - discountA
+        })
+        break
+      case 'new':
+        res.sort((a, b) => Number(b.id || 0) - Number(a.id || 0))
+        break
     }
     return res
   }, [produtos, maxPrice, sort])
@@ -119,18 +185,18 @@ export default function SearchPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
-          {query ? (
+          {displaySearchTerm ? (
             <h1 className="font-display text-2xl font-bold text-gray-900 dark:text-white">
-              Resultados para "<span className="gradient-text">{query}</span>"
+              Resultados para "<span className="gradient-text">{displaySearchTerm}</span>"
             </h1>
           ) : (
             <h1 className="font-display text-2xl font-bold text-gray-900 dark:text-white">
               Digite algo para buscar
             </h1>
           )}
-          {!loading && !error && (
+          {!loading && !error && displaySearchTerm && (
             <p className="text-gray-500 text-sm mt-1">
-              {filtered.length} produtos encontrados na KaBuM!
+              {filtered.length} produtos encontrados comparando KaBuM!, Mercado Livre e Shopee
             </p>
           )}
         </div>
@@ -214,7 +280,7 @@ export default function SearchPage() {
           {loading && (
             <div className="flex flex-col items-center justify-center py-24 gap-4">
               <Loader2 size={40} className="text-brand-300 animate-spin" />
-              <p className="text-gray-500 font-medium">Buscando produtos na KaBuM!...</p>
+              <p className="text-gray-500 font-medium">Buscando produtos nas lojas...</p>
             </div>
           )}
 
@@ -230,7 +296,7 @@ export default function SearchPage() {
           )}
 
           {/* Empty state */}
-          {!loading && !error && query && filtered.length === 0 && (
+          {!loading && !error && displaySearchTerm && filtered.length === 0 && (
             <div className="text-center py-24">
               <Search size={48} className="text-gray-200 mx-auto mb-4" />
               <p className="font-semibold text-gray-500 text-lg">Nenhum produto encontrado</p>
@@ -239,11 +305,11 @@ export default function SearchPage() {
           )}
 
           {/* No query */}
-          {!loading && !error && !query && (
+          {!loading && !error && !displaySearchTerm && (
             <div className="text-center py-24">
               <Search size={48} className="text-gray-200 mx-auto mb-4" />
               <p className="font-semibold text-gray-500 text-lg">Use a barra de pesquisa</p>
-              <p className="text-gray-400 mt-1">Digite o nome de um produto para buscar na KaBuM!</p>
+              <p className="text-gray-400 mt-1">Digite o nome de um produto ou escolha uma categoria para buscar</p>
             </div>
           )}
 

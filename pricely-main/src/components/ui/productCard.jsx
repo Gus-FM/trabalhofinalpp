@@ -1,9 +1,20 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart, Star, TrendingDown, ArrowRight } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { formatPrice, getStoreById } from '../../data/mockData'
+import { isFavorite, toggleFavorite } from '../../services/storage'
 
 export default function ProductCard({ product, index = 0 }) {
+  const [favorited, setFavorited] = useState(() => isFavorite(product.id))
+
+  const handleFavoriteClick = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const nowFavorited = toggleFavorite(product)
+    setFavorited(nowFavorited)
+  }
+
   const saving = product.highestPrice - product.lowestPrice
   const savingPct = product.highestPrice > 0 ? Math.round((saving / product.highestPrice) * 100) : 0
   const bestOffer = product.offers[0]
@@ -46,10 +57,17 @@ export default function ProductCard({ product, index = 0 }) {
 
             {/* Wishlist */}
             <button
-              onClick={e => e.preventDefault()}
-              className="absolute top-3 right-3 w-8 h-8 bg-white dark:bg-gray-900 rounded-xl flex items-center justify-center shadow-card hover:scale-110 transition-transform duration-200 opacity-0 group-hover:opacity-100"
+              onClick={handleFavoriteClick}
+              className="absolute top-3 right-3 w-8 h-8 bg-white dark:bg-gray-900 rounded-xl flex items-center justify-center shadow-card hover:scale-110 transition-transform duration-200 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
             >
-              <Heart size={14} className="text-gray-400 hover:text-rose-500 transition-colors" />
+              <Heart
+                size={14}
+                className={`transition-colors ${
+                  favorited
+                    ? 'text-rose-500 fill-rose-500'
+                    : 'text-gray-400 hover:text-rose-500'
+                }`}
+              />
             </button>
           </div>
 

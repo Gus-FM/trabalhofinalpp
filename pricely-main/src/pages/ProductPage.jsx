@@ -6,7 +6,9 @@ import {
   ChevronDown, ChevronUp, Shield, Truck, RotateCcw,
   Loader2, AlertCircle, ExternalLink
 } from 'lucide-react'
-import { formatPrice, getProductBySlug } from '../data/mockData'
+import { formatPrice } from '../data/mockData'
+import { getProductDetails } from '../services/api'
+import { addToHistory, isAlertActive, toggleAlert } from '../services/storage'
 import StoreOffer from '../components/ui/StoreOffer'
 import PriceChart from '../components/ui/PriceChart'
 
@@ -24,23 +26,15 @@ export default function ProductPage() {
   useEffect(() => {
     if (!slug) return
 
-    const mockProduct = getProductBySlug(slug)
-    if (mockProduct) {
-      setProduct(mockProduct)
-      setLoading(false)
-      setError(null)
-      return
-    }
-
     const fetchProduct = async () => {
       setLoading(true)
       setError(null)
       setActiveImage(0)
       try {
-        const res = await fetch(`http://localhost:3000/api/produtos/detalhes/${slug}`)
-        if (!res.ok) throw new Error(`Erro ${res.status}`)
-        const data = await res.json()
+        const data = await getProductDetails(slug)
         setProduct(data)
+        addToHistory(data)
+        setAlertOn(isAlertActive(data.id))
       } catch (err) {
         setError('Não foi possível carregar os detalhes do produto.')
       } finally {
@@ -184,7 +178,10 @@ export default function ProductPage() {
           {/* Actions */}
           <div className="flex gap-3">
             <button
-              onClick={() => setAlertOn(!alertOn)}
+              onClick={() => {
+                const nowActive = toggleAlert(product)
+                setAlertOn(nowActive)
+              }}
               className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl font-semibold text-sm border transition-all duration-200 ${
                 alertOn
                   ? 'bg-brand-300 text-white border-brand-300 shadow-soft'
@@ -194,7 +191,7 @@ export default function ProductPage() {
               <Bell size={16} className={alertOn ? 'fill-white' : ''} />
               {alertOn ? 'Alerta ativo' : 'Alertar queda de preço'}
             </button>
-            {/* Link direto para o produto na KaBuM */}
+            {/* Link direto para o produto na loja correspondente */}
             {offers[0]?.link && (
               <a
                 href={offers[0].link}
@@ -202,7 +199,7 @@ export default function ProductPage() {
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-5 py-3.5 rounded-2xl font-semibold text-sm bg-[#0066CC] text-white hover:bg-[#0055AA] transition-colors"
               >
-                Ver na KaBuM! <ExternalLink size={14} />
+                Ver no {offers[0].store === 'kabum' ? 'KaBuM!' : offers[0].store === 'mercadolivre' ? 'Mercado Livre' : offers[0].store === 'shopee' ? 'Shopee' : 'Site'} <ExternalLink size={14} />
               </a>
             )}
           </div>
